@@ -1,58 +1,50 @@
-import { action, createOptimisticStore, until, For, Loading } from "solid-js";
+import { createEffect, createSignal } from "solid-js";
 import { render } from "@solidjs/web";
 
 import "./style.css";
 import { css } from "@/styled-system/css";
 import { mainContainer } from "@/components/recipes/layout.recipe";
-import { button } from "@/components/recipes/button.recipe";
 
-import { server, type Message } from "@/mock_server";
+const selectStyle = css({
+  m: "1",
+  p: "2",
+  bg: "zinc.800",
+  borderWidth: "1",
+  borderColor: "white",
+});
+const optionStyle = css({ bg: "zinc.800" });
 
-let nextId = 1;
+type Theme = "light" | "dark" | "serpia";
+
 function App() {
-  type MessageView = Message & { pending?: boolean };
-  const [messages, setMessages] = createOptimisticStore<MessageView[]>(() => server.watch(), []);
+  const [theme, setTheme] = createSignal<Theme>("light");
 
-  const send = action(function* (text: string) {
-    const id = `m${nextId++}`;
-    setMessages((draft) => {
-      draft.push({ id, text, pending: true });
-    });
-    yield server.send({ id, text });
-    yield until(() => messages.some((msg) => msg.id === id));
+  const label = () => `Using the ${theme()} theme!`;
+
+  createEffect(theme, (value) => {
+    document.getElementById("main-container")?.classList.add(value);
+    return () => document.getElementById("main-container")?.classList.remove(value);
   });
 
   return (
-    <div class={mainContainer()}>
-      <Loading fallback={<p>Connecting...</p>}>
-        <For each={messages}>
-          {(msg) => (
-            <p class={css({ opacity: msg.pending ? "0.5" : "1" })}>
-              <b>Msg:</b> {msg.text}
-            </p>
-          )}
-        </For>
-        <form
-          onSubmit={(event) => {
-            event.preventDefault();
-            const form = event.currentTarget;
-            const text = String(new FormData(form).get("text") ?? "").trim();
-            if (text) {
-              send(text);
-            }
-            form.reset();
-          }}
-        >
-          <input
-            class={css({ border: "[1px solid #ccc]", rounded: "lg", p: "2" })}
-            id="msg"
-            name="text"
-            placeholder="Say something"
-            type="text"
-          />
-          <button class={button()}>Send</button>
-        </form>
-      </Loading>
+    <div id="main-container" class={mainContainer({ theme: theme() })}>
+      <select
+        class={selectStyle}
+        name="theme-picker"
+        id="theme-picker"
+        onChange={(event) => setTheme(event.currentTarget.value as Theme)}
+      >
+        <option class={optionStyle} value="light">
+          Light
+        </option>
+        <option class={optionStyle} value="dark">
+          Dark
+        </option>
+        <option class={optionStyle} value="serpia">
+          Serpia
+        </option>
+      </select>
+      <p class={css({ color: theme() === "dark" ? "white" : "black" })}>{label()}</p>
     </div>
   );
 }
