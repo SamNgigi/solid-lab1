@@ -2,10 +2,9 @@ import { cva, sva } from "@/styled-system/css";
 
 export const mainContainer = cva({
   base: {
-    debug: true,
+    // debug: true,
     height: "[100vh]",
     color: "white",
-    // overflowX: "scroll",
   },
   variants: {
     theme: {
