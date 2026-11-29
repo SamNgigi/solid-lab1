@@ -1,4 +1,4 @@
-import { createSignal, For } from "solid-js";
+import { createSignal, flush, For } from "solid-js";
 import { render } from "@solidjs/web";
 
 import "./style.css";
@@ -9,11 +9,12 @@ import { button } from "@/components/recipes/button.recipe";
 function App() {
   let list!: HTMLUListElement;
   const [entries, setEntries] = createSignal<string[]>([]);
-  const [summary, setSummary] = createSignal("No entries yet.");
+
+  const summary = () => `${entries().length} entries.`;
 
   const add = () => {
     setEntries((all: string[]) => [...all, `Entry ${all.length + 1}`]);
-    setSummary(`${entries().length} entries`);
+    flush();
     list.lastElementChild?.scrollIntoView();
   };
 
