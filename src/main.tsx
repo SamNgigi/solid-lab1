@@ -1,4 +1,4 @@
-import { createSignal, Show } from "solid-js";
+import { createSignal, onSettled, Show } from "solid-js";
 import { render } from "@solidjs/web";
 
 import "./style.css";
@@ -11,11 +11,28 @@ import { button } from "@/components/recipes/button.recipe";
  * Listen for a pointerdown on the document and call `close()` when the
  * target is outside element. Return cleanup that removes the listener.
  * */
+function clickOutside(close: () => void) {
+  let element: HTMLElement | undefined;
+  onSettled(() => {
+    const onPointerDown = (event: PointerEvent) => {
+      if (element && !element.contains(event.target as Node)) {
+        return close();
+      }
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => document.removeEventListener("pointerdown", onPointerDown);
+  });
+  return (el: HTMLElement) => {
+    element = el;
+  };
+}
 
 type ModalPropsT = { close: () => void };
-function Modal(_props: ModalPropsT) {
+function Modal(props: ModalPropsT) {
+  const outside = clickOutside(() => props.close());
   return (
     <div
+      ref={outside}
       class={css({
         m: "4",
         p: "4",
