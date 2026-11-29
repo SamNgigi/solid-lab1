@@ -1,4 +1,4 @@
-import { createSignal, Show } from "solid-js";
+import { createSignal, onSettled, Show } from "solid-js";
 import { render } from "@solidjs/web";
 
 import "./style.css";
@@ -8,10 +8,17 @@ import { mainContainer } from "@/components/recipes/layout.recipe";
 const [tick, setTicks] = createSignal(0);
 
 function Timer() {
-  setInterval(() => setTicks((n) => n + 1), 1000);
+  let input!: HTMLInputElement;
+  onSettled(() => {
+    input.focus();
+    const timer = setInterval(() => setTicks((n) => n + 1), 1000);
+    return () => clearInterval(timer);
+  });
+
   return (
     <p>
-      Lap label: <input class={css({ border: "[1px solid #ccc]", p: "1", rounded: "2xl" })} />
+      Lap label:
+      <input ref={input} class={css({ border: "[1px solid #ccc]", p: "1", rounded: "2xl" })} />
     </p>
   );
 }
