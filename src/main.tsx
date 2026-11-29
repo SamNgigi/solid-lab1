@@ -6,11 +6,6 @@ import { css } from "@/styled-system/css";
 import { mainContainer } from "@/components/recipes/layout.recipe";
 import { button } from "@/components/recipes/button.recipe";
 
-/**
- * TODO:
- * Listen for a pointerdown on the document and call `close()` when the
- * target is outside element. Return cleanup that removes the listener.
- * */
 function clickOutside(close: () => void) {
   let element: HTMLElement | undefined;
   onSettled(() => {
